@@ -60,15 +60,26 @@ def test_network_error_logs_only_exception_type(records):
     assert records == [{'kind': 'device_activation', 'http_status': None, 'network_error': 'ConnectError'}]
 
 
-def test_native_completion_accepts_missing_data_but_strict_login_does_not(records):
+def test_login_accepts_success_without_data(records):
     hardware = Hardware('uuid', 'serial', '', '', '', '', '', '')
     registration = Registration('123', '456', 'CN')
     with httpx.Client(transport=httpx.MockTransport(
             lambda request: httpx.Response(200, json={'message': 'success'}))) as client:
         activate(client, registration, hardware, '3.4.20', require_confirmation=False)
-        with pytest.raises(ValueError, match='not confirmed'):
-            activate(client, registration, hardware, '3.4.20')
+        activate(client, registration, hardware, '3.4.20')
     assert [entry['data_type'] for entry in records] == ['missing', 'missing']
+
+
+@pytest.mark.parametrize('body', [
+    {'message': 'success', 'code': 5},
+    {'message': 'success', 'code': 5, 'data': {'is_activated': 1}},
+    {'message': 'success', 'data': {'is_activated': 0}},
+    {'message': 'success', 'data': None},
+    {'message': 'failed'},
+])
+def test_login_does_not_accept_explicit_or_ambiguous_failure(records, body):
+    with pytest.raises(ValueError, match='not confirmed'):
+        run_activation(httpx.Response(200, json=body))
 
 
 def test_native_completion_rejects_non_200(records):

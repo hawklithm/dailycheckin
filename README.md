@@ -4,23 +4,15 @@ DailyCheckin 是一个专注活动签到的 Python 库，目前支持 Trae CN �
 
 ## 使用 uv 开发和构建
 
-当前源码版本为 `0.1.2`，PyPI 分发包名为 `buddy-agent-checkin`，导入模块仍为 `daily_checkin`，依赖本地开发中的 `buddy-agent-auth 0.1.1`；首次从源码准备环境时，先将认证包构建到本项目 `dist`：
+源码版本为 `0.1.3`，发行包名为 `buddy-agent-checkin`，导入模块为 `daily_checkin`。依赖 `buddy-agent-auth>=0.1.2`，从 PyPI 安装即可；源码开发可使用 `uv sync --extra workbuddy`。
 
 ```powershell
-# 在 DailyCheckin 项目目录执行；需要相邻的 WorkBuddy2API 源码
-uv build ..\workbuddy2api\packages\buddy-agent-auth --out-dir dist
 uv sync --extra workbuddy
-
-# 启动命令；去掉 --status-only/--execute 是不会读取凭据的 dry run
-uv run daily-checkin --native --device-id-source get-device-id --status-only
-uv run --extra workbuddy daily-checkin workbuddy --help
-
-# 运行测试、构建 sdist 和 wheel
 uv run --extra workbuddy pytest
-uv build --out-dir dist
+uv build
 ```
 
-生成的 `dist/buddy_agent_checkin-0.1.2-py3-none-any.whl` 可供 WorkBuddy2API 本地依赖；`dist/buddy_agent_auth-0.1.1-py3-none-any.whl` 用于当前开发环境解析 WorkBuddy 可选依赖。`dist` 中的包文件不提交到 Git，因此新检出仓库需要先构建认证 wheel，发布后再改为从包仓库解析。更新版本后请重新构建对应的 wheel。
+Qoder CN / Global 活动查询和领取协议由 `daily_checkin.qoder` 提供，账号与自动调度由宿主管理。查询不会领取；实际领取需要上游确认，国际版机器身份依赖官方客户端环境。
 
 ## 签到快速开始
 
@@ -67,7 +59,7 @@ python -m daily_checkin workbuddy schedule
 
 `--accounts-dir` 位于 `workbuddy` 与子命令之间；未指定时使用 `~/.workbuddy2api/accounts`。`schedule` 会持续运行并在启动及每日按计划检查，Ctrl+C 停止。签到前先查询，结果不确定时不重复领取。WorkBuddy2API 作为宿主时调用同一活动服务；两个进程共用账号目录时，通过持久化的 `daily-checkin-attempts.sqlite3` 防止同一账号当天的未知结果被重复提交。这个记录会保守地阻止重试，不能代替上游状态确认。
 
-PyPI 已发布 `buddy-agent-auth 0.1.1` 和 `buddy-agent-checkin 0.1.2`；猫猫旅行和最新签到调度仍需使用包含这些改动的源码或后续发行版。真实 WorkBuddy 登录和签到尚未完成本次集成的线上验收。WorkBuddy2API 的 `/v1/checkin` 和 `/v1/checkin-status` 兼容端点也由 DailyCheckin 提供，保持原有上游透传语义；其中 `/v1/checkin` 直接提交，不经过账号签到服务的状态预检或跨进程去重。管理界面和独立 `execute` 命令使用账号签到服务。
+猫猫旅行和签到调度包含在当前源码中；实际发布版本以 PyPI 为准。真实 WorkBuddy 登录和签到尚未完成本次集成的线上验收。WorkBuddy2API 的 `/v1/checkin` 和 `/v1/checkin-status` 兼容端点也由 DailyCheckin 提供，保持原有上游透传语义；其中 `/v1/checkin` 直接提交，不经过账号签到服务的状态预检或跨进程去重。管理界面和独立 `execute` 命令使用账号签到服务。
 
 ### WorkBuddy 国内版猫猫旅行
 

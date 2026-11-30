@@ -128,12 +128,15 @@ def simulate_callback(flow):
     return 12345
 
 
-def test_login_success_uses_matching_identity_and_saves_selected_credentials(tmp_path, hardware, monkeypatch):
+@pytest.mark.parametrize('activation_has_data', [True, False])
+def test_login_success_uses_matching_identity_and_saves_selected_credentials(tmp_path, hardware, monkeypatch, activation_has_data):
     path = tmp_path / "selected.json"
     path.write_text('{"old":"credentials"}')
     seen = []
     def handler(request):
         seen.append(request)
+        if request.url.path.endswith('app_alert_check/') and not activation_has_data:
+            return httpx.Response(200, json={'message': 'success'})
         return replies(request)
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         flow = TraeLoginFlow(creds_file=path, http=client)
