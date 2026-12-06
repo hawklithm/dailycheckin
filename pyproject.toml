@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "buddy-agent-checkin"
-version = "0.1.3"
+version = "0.1.4"
 description = "Account-aware activity check-in library for Trae CN"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-workbuddy = ["buddy-agent-auth>=0.1.1,<0.2"]
+workbuddy = ["buddy-agent-auth>=0.1.2,<0.2"]
 
 [project.scripts]
 daily-checkin = "daily_checkin.checkin:main"

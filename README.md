@@ -4,7 +4,7 @@ DailyCheckin 是一个专注活动签到的 Python 库，目前支持 Trae CN �
 
 ## 使用 uv 开发和构建
 
-源码版本为 `0.1.3`，发行包名为 `buddy-agent-checkin`，导入模块为 `daily_checkin`。依赖 `buddy-agent-auth>=0.1.2`，从 PyPI 安装即可；源码开发可使用 `uv sync --extra workbuddy`。
+源码版本为 `0.1.4`，发行包名为 `buddy-agent-checkin`，导入模块为 `daily_checkin`。依赖 `buddy-agent-auth>=0.1.2`；对应版本发布到 PyPI 后可从包仓库安装，源码开发可使用 `uv sync --extra workbuddy`。
 
 ```powershell
 uv sync --extra workbuddy
